@@ -1,8 +1,8 @@
 from fastapi import FastAPI, status
 from typing import List
 
-from .models import VideoWatchedEntry, SummaryStats, CreatorStats
-from .services import load_raw_entries, aggregate_by_creator, compute_summary
+from .models import DailyWatchStats, VideoWatchedEntry, SummaryStats, CreatorStats
+from .services import aggregate_daily, load_raw_entries, aggregate_by_creator, compute_summary
 
 app = FastAPI(title="Instagram Watch Analytics API")
 
@@ -28,3 +28,11 @@ def get_creators(top_n: int=15):
         for author, count in counter.most_common(top_n)
     ]
     return sorted_creators
+
+@app.get("/timeline/daily", response_model=List[DailyWatchStats])
+def get_daily_timeline():
+    """
+    Return how many videos were watched per calendar day
+    """
+    entries = load_raw_entries()
+    return aggregate_daily(entries)
