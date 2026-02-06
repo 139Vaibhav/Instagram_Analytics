@@ -2,8 +2,9 @@
 Models for the video watched history
 """
 
+from unicodedata import category
 from pydantic import BaseModel
-from typing import List, Dict
+from typing import List, Dict, Optional
 from datetime import date
 
 class VideoWatchedEntry(BaseModel):
@@ -26,3 +27,14 @@ class VideoWatchedHistory(BaseModel):
 class DailyWatchStats(BaseModel):
     date: date
     video_count: int
+
+class CreatorClassification(BaseModel):
+    author: str
+    category: str
+    reason: Optional[str] = None
+
+class ClassifiedCreator(BaseModel):
+    author: str
+    video_count: int
+    category: str
+    reason: Optional[str] = None

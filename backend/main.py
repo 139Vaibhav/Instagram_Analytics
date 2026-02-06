@@ -1,8 +1,8 @@
 from fastapi import FastAPI, status
 from typing import List
 
-from .models import DailyWatchStats, VideoWatchedEntry, SummaryStats, CreatorStats
-from .services import aggregate_daily, load_raw_entries, aggregate_by_creator, compute_summary
+from .models import DailyWatchStats, VideoWatchedEntry, SummaryStats, CreatorStats, ClassifiedCreator
+from .services import aggregate_daily, load_raw_entries, aggregate_by_creator, compute_summary, get_classified_creators, rebuild_classification
 
 app = FastAPI(title="Instagram Watch Analytics API")
 
@@ -36,3 +36,20 @@ def get_daily_timeline():
     """
     entries = load_raw_entries()
     return aggregate_daily(entries)
+
+@app.get("/creators/classified/", response_model=List[ClassifiedCreator])
+def get_classified_creators_endpoint():
+    """
+    Returns creators with video counts and content categories
+    """
+    entries = load_raw_entries()
+    return get_classified_creators(entries)
+
+@app.post("/creators/classified/rebuild", response_model=int)
+def rebuild_classifications_endpoint():
+    """
+    Rebuilds the classification cache for all creators
+    """
+    entries = load_raw_entries()
+    classifications = rebuild_classification(entries)
+    return len(classifications)
